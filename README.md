@@ -2,7 +2,7 @@
 
 ![BootTrust Toolkit](assets/BootTrust_Logo.jpg)
 
-**Full-stack chain of trust:** Connects UEFI PKI, TPM 2.0 measured boot, and Windows VBS/HVCI in one reproducible security research lab.
+**Boot-to-OS Trust Auditing & Virtualization Lab:** Exercises UEFI PKI, TPM 2.0 measured boot, and Windows VBS/HVCI boundaries using reproducible scripts and pre-built binaries.
 
 BootTrust Toolkit is an end-to-end research laboratory and auditing toolkit for probing firmware-to-OS trust boundaries, Secure Boot enforcement, and Windows virtualization security. It pairs custom EDK2 UEFI Shell applications and Win32 runtime diagnostics with offline firmware auditors and a pre-wired QEMU/OVMF (`x86_64` & `AAVMF` ARM64) virtualization lab featuring `swtpm` TPM 2.0, SMM, Intel VT-d IOMMU, and Hyper-V/VBS CPU enlightenments.
 
@@ -21,12 +21,9 @@ Whether you are hunting for firmware persistence, testing Authenticode parser di
 - **Measured Boot & OS Runtime Isolation:**
   - Diff multi-PCR TPM 2.0 event logs (`PCR 0, 2, 4, 7, 11`), inspect offline `_FVH`/FFS firmware volumes, and verify Windows VBS / VTL 1, HVCI (`W^X`), Credential Guard (`lsaiso.exe`), WDAC/BYOVD blocklists, ACPI `DMAR`, and BitLocker bindings—correlating firmware, WinPE, and live Windows telemetry in a single bundle.
 
-### Zero-Dependency CLI Auditors
+### Zero-Dependency Offline Auditors & Diagnostics
 
-1. **No Virtual Machine or Heavy Build Stack Needed:**  
-   You do not need to install EDK2, compile C++ code, or spin up QEMU/KVM just to audit a target. An analyst can copy an `OVMF_VARS.fd`, an SPI flash dump (`firmware.bin`), or a Windows telemetry bundle onto a standard Linux machine and immediately run `boottrust audit-nvram`, `boottrust audit-fw`, or `boottrust capsule` (or invoke `verify_signatures.sh`, `firmware_audit.sh`, and `capsule_lab.sh` directly).
-2. **Uses Only Standard Built-in Tools (No `pip install` or External Packages):**  
-   Python analyzers rely solely on the Python standard library (`struct`, `hashlib`, `json`, `uuid`) and standard system binaries (`openssl`, `bash`, `xxd`), while Win32 diagnostics are statically linked (`/MT`) with zero DLL dependencies. There are no fragile `requirements.txt` dependency trees or missing runtime libraries.
+Analysts do not need a firmware source tree, compiler, or virtualization stack to inspect captured artifacts. You can copy a variable store, flash dump, or Windows telemetry bundle onto a standard Linux host and immediately audit variables, volumes, and capsules from the command line using built-in Python libraries and standard Unix tools (`openssl`, `bash`, `xxd`), while statically linked Windows diagnostics run in WinPE without external runtime DLLs. (Full VM emulation, binary signing, and source builds remain available via optional host packages.)
 
 > **Research & Authorization Notice:** Use this lab exclusively inside isolated virtual environments or on hardware you are explicitly authorized to assess. Never enroll test `PK`/`KEK` keys or clear NVRAM databases on production machines—losing a production Platform Key (`PK`) private key is permanent without physical hardware reflashing.
 
