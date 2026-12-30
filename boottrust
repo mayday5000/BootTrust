@@ -1,0 +1,241 @@
+#!/usr/bin/env bash
+# BootTrust Toolkit — boottrust
+# Unified distro-ready CLI dispatcher exposing clean, tab-completable subcommands
+# over all workflow scripts, zero-dependency offline auditors, and guided labs.
+# Symlink-safe for /usr/bin/boottrust -> /usr/share/boottrust-toolkit/boottrust.
+set -euo pipefail
+
+BTT_VERSION="1.0"
+
+resolve_home() {
+    if [ -n "${BTT_HOME:-}" ] && [ -d "$BTT_HOME" ]; then
+        printf '%s\n' "$BTT_HOME"
+        return 0
+    fi
+    local src="${BASH_SOURCE[0]}"
+    local resolved=""
+    if command -v readlink >/dev/null 2>&1; then
+        resolved="$(readlink -f "$src" 2>/dev/null || true)"
+    fi
+    if [ -z "$resolved" ] && command -v python3 >/dev/null 2>&1; then
+        resolved="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$src")"
+    fi
+    if [ -z "$resolved" ]; then
+        resolved="$src"
+    fi
+    cd "$(dirname "$resolved")" && pwd
+}
+
+BTT_HOME="$(resolve_home)"
+# shellcheck source=scripts/lib/banner.sh
+if [ -f "$BTT_HOME/scripts/lib/banner.sh" ]; then
+    source "$BTT_HOME/scripts/lib/banner.sh"
+fi
+
+# When installed read-only (e.g. /usr/share/boottrust-toolkit), default
+# BTT_WORKSPACE to $PWD/workspace so non-root users can run from any directory.
+if [ -z "${BTT_WORKSPACE:-}" ] && [ ! -w "$BTT_HOME" ]; then
+    export BTT_WORKSPACE="$PWD/workspace"
+fi
+
+# Ordered canonical lab catalog (allows both name lookup and numeric index 01..10).
+BTT_LABS=(
+    "custom_key_iso_enforcement"
+    "bootloader_rollback_and_dbx"
+    "nvram_posture_and_pkfail_audit"
+    "bootnext_and_driver_persistence"
+    "shim_sbat_mok_chain"
+    "option_rom_and_dma_guard"
+    "authenticode_parser_differentials"
+    "audit_deployed_modes_and_capsules"
+    "auth2_anti_replay_and_key_rotation"
+    "cross_layer_telemetry_correlation"
+)
+
+PrintHelp() {
+    if declare -F btt_print_banner >/dev/null 2>&1; then
+        btt_print_banner 1 "Unified CLI Dispatcher"
+        echo ""
+    fi
+    cat <<EOF
+Usage: boottrust <command> [args...]
+
+Offline Zero-Dependency Auditors & Verifiers:
+  audit-nvram       Audit NVRAM dump dir or OVMF_VARS.fd (--json / --sarif / --ref-dbx)
+  diff-audit        Compare baseline vs current audit-nvram JSON (--fail-on-regression)
+  audit-fw          Static UEFI Firmware Volume (_FVH/FFS) inspector & image diff
+  capsule           Build, inspect, and verify signed UEFI FMP capsules & anti-rollback
+  tcg-log           Parse TPM 2.0 crypto-agile / legacy SHA-1 TCG event logs
+  pcr-diff          Diff multi-PCR (0,2,4,7,11) TPM measured boot logs (alias: pcr7-diff)
+  vars-timestamps   Inspect internal EDK2 anti-replay EFI_TIME timestamps in VARS.fd
+  correlate         Correlate firmware NVRAM, TCG log, Win32 JSON & Windows Event Logs
+  verify            Full verify_signatures.sh cryptographic & posture interface
+
+Secure Boot PKI, Signing, Tampering & Enrollment:
+  init-certs        Generate host-only PK / KEK / db RSA-2048 keys & public ESLs
+  sign-auth         Build EFI_VARIABLE_AUTHENTICATION_2 (.auth) update packets
+  sign-db           Wrap an .esl file in a KEK-signed db/dbx .auth update
+  sign-pe           Strip & sign a PE/COFF bootloader with the lab db key
+  cosign            Append a secondary vendor Authenticode signature to a PE binary
+  extract-sig       Extract embedded Authenticode PKCS#7 (.p7b) from a PE binary
+  extract-esl       Unwrap a .p7b certificate chain into an .esl signature list
+  hash              Compute PE Authenticode SHA-256 or X.509 TBSCertificate SHA-256
+  tamper            Generate Auth2 corruptions, CVE-2013-3900 padding, dual-sign & dbt cases
+  enroll-vars       Offline-enroll ESLs, Audit/DeployedMode, BootNext, Driver####, MOK/SBAT
+
+Virtualization Lab, Media & Builds:
+  qemu              Boot QEMU + OVMF/AAVMF UEFI Shell (TPM 2.0, SMM, IOMMU, Option ROM)
+  qemu-iso          Boot patched Windows ISO on persistent qcow2 disk
+  download-iso      Download vanilla Windows 10/11 evaluation ISO via direct HTTPS URL
+  patch-iso         Extract, patch bootloader/autounattend/auth files, and rebuild ISO
+  patch-winpe       Inject Win32 diagnostics & winpeshl.ini into WinPE boot.wim
+  build-win32       Cross-compile all six Win32 diagnostic tools via MinGW-w64
+  build-uefi        Compile EDK2 UEFI Shell applications (SecureManager/SignatureParser/LabShim)
+
+Environment, Labs & Verification:
+  deploy            Idempotent multi-platform environment deployer (deploy_suite.sh)
+  check-deps        Read-only dependency, version & firmware profile validator
+  lab               List or run guided purple-team labs ('boottrust lab list' | 'boottrust lab <name|01..10>')
+  test              Run automated pytest suite (tests/run_tests.sh)
+  version           Print BootTrust Toolkit version & legend
+  help              Show this help message
+
+Environment:
+  BTT_HOME          Override toolkit installation directory (auto-detected via symlink)
+  BTT_WORKSPACE     Workspace root (default: \$BTT_HOME/workspace if writable, else \$PWD/workspace)
+  BTT_NO_BANNER     Set to 1 to suppress CLI ASCII banners
+
+Examples:
+  boottrust check-deps --profile audit
+  boottrust audit-nvram /usr/share/OVMF/OVMF_VARS_4M.ms.fd --json
+  boottrust audit-fw inspect /usr/share/OVMF/OVMF_CODE_4M.secboot.fd
+  boottrust init-certs && boottrust qemu --ms-keys --dry-run
+  boottrust lab list
+  boottrust lab custom_key_iso_enforcement
+EOF
+}
+
+exec_script() {
+    local rel="$1"
+    shift
+    local target="$BTT_HOME/$rel"
+    if [ ! -f "$target" ]; then
+        echo "[-] boottrust: component not found in $BTT_HOME: $rel" >&2
+        exit 1
+    fi
+    exec bash "$target" "$@"
+}
+
+cmd_lab() {
+    local labs_dir="$BTT_HOME/labs"
+    if [ ! -d "$labs_dir" ]; then
+        echo "[-] boottrust: labs/ directory not found under $BTT_HOME" >&2
+        exit 1
+    fi
+    if [ $# -eq 0 ] || [ "$1" = "list" ] || [ "$1" = "-l" ] || [ "$1" = "--list" ]; then
+        echo "Available BootTrust Toolkit Guided Labs ($labs_dir):"
+        local idx=0 name
+        for name in "${BTT_LABS[@]}"; do
+            idx=$((idx + 1))
+            if [ -d "$labs_dir/$name" ]; then
+                printf '  %02d  %-42s  boottrust lab %s\n' "$idx" "$name" "$name"
+            fi
+        done
+        return 0
+    fi
+    if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+        echo "Usage: boottrust lab [list | <lab_name|01..10>] [lab runner args...]"
+        return 0
+    fi
+    local query="$1"
+    shift
+
+    # Support numeric selector 1..10 / 01..10 via canonical ordered catalog.
+    if [[ "$query" =~ ^0*([1-9][0-9]*)$ ]]; then
+        local num="${BASH_REMATCH[1]}"
+        if [ "$num" -ge 1 ] && [ "$num" -le "${#BTT_LABS[@]}" ]; then
+            local target_name="${BTT_LABS[$((num - 1))]}"
+            if [ -f "$labs_dir/$target_name/run_lab.sh" ]; then
+                exec bash "$labs_dir/$target_name/run_lab.sh" "$@"
+            fi
+        fi
+        echo "[-] boottrust lab: no lab index '$query'. Run 'boottrust lab list'." >&2
+        exit 1
+    fi
+
+    # Support exact name or unambiguous prefix match.
+    if [ -f "$labs_dir/$query/run_lab.sh" ]; then
+        exec bash "$labs_dir/$query/run_lab.sh" "$@"
+    fi
+    local matches=()
+    local d
+    for d in "$labs_dir"/"${query}"*; do
+        if [ -d "$d" ] && [ -f "$d/run_lab.sh" ]; then
+            matches+=("$d/run_lab.sh")
+        fi
+    done
+    if [ "${#matches[@]}" -eq 0 ]; then
+        echo "[-] boottrust lab: no lab matching '$query'. Run 'boottrust lab list'." >&2
+        exit 1
+    fi
+    if [ "${#matches[@]}" -gt 1 ]; then
+        echo "[-] boottrust lab: ambiguous lab selector '$query':" >&2
+        printf '    %s\n' "${matches[@]}" >&2
+        exit 1
+    fi
+    exec bash "${matches[0]}" "$@"
+}
+
+if [ $# -eq 0 ]; then
+    PrintHelp
+    exit 0
+fi
+
+SUBCMD="$1"
+shift
+
+case "$SUBCMD" in
+    -h|--help|help)
+        PrintHelp
+        exit 0
+        ;;
+    -V|--version|version)
+        echo "BootTrust Toolkit version ${BTT_VERSION} — Damian Andres Ulanowicz (2026)"
+        exit 0
+        ;;
+    download-iso)       exec_script "download_windows_iso.sh" "$@" ;;
+    init-certs)         exec_script "setup_certs.sh" "$@" ;;
+    qemu)               exec_script "run_qemu.sh" "$@" ;;
+    sign-auth)          exec_script "generate_auth_update.sh" "$@" ;;
+    extract-sig)        exec_script "extract_ms_certs.sh" "$@" ;;
+    sign-pe)            exec_script "sign_custom_winboot.sh" "$@" ;;
+    hash)               exec_script "hash_cert_for_nvram.sh" "$@" ;;
+    extract-esl)        exec_script "extract_certs_to_esl.sh" "$@" ;;
+    cosign)             exec_script "cosign_application.sh" "$@" ;;
+    sign-db)            exec_script "sign_db_with_kek.sh" "$@" ;;
+    tamper)             exec_script "simulate_integrity_violation.sh" "$@" ;;
+    patch-iso)          exec_script "extract_and_patch_iso.sh" "$@" ;;
+    qemu-iso)           exec_script "run_patched_iso_qemu.sh" "$@" ;;
+    patch-winpe)        exec_script "patch_winpe_image.sh" "$@" ;;
+    build-win32)        exec_script "compile_win32_diagnostics.sh" "$@" ;;
+    build-uefi)         exec_script "deploy_uefi_apps.sh" "$@" ;;
+    verify)             exec_script "verify_signatures.sh" "$@" ;;
+    audit-nvram)        exec_script "verify_signatures.sh" audit-nvram "$@" ;;
+    diff-audit)         exec_script "verify_signatures.sh" diff-audit "$@" ;;
+    tcg-log)            exec_script "verify_signatures.sh" tcg-log "$@" ;;
+    pcr-diff|pcr7-diff) exec_script "verify_signatures.sh" pcr7-diff "$@" ;;
+    vars-timestamps)    exec_script "verify_signatures.sh" vars-timestamps "$@" ;;
+    correlate)          exec_script "verify_signatures.sh" correlate-telemetry "$@" ;;
+    enroll-vars)        exec_script "enroll_ovmf_vars.sh" "$@" ;;
+    audit-fw)           exec_script "firmware_audit.sh" "$@" ;;
+    capsule)            exec_script "capsule_lab.sh" "$@" ;;
+    deploy)             exec_script "deploy_suite.sh" "$@" ;;
+    check-deps)         exec_script "check_deps.sh" "$@" ;;
+    lab)                cmd_lab "$@" ;;
+    test)               exec_script "tests/run_tests.sh" "$@" ;;
+    *)
+        echo "[-] boottrust: unknown subcommand '$SUBCMD'." >&2
+        echo "    Run 'boottrust --help' to list available subcommands." >&2
+        exit 1
+        ;;
+esac

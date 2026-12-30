@@ -1,0 +1,41 @@
+=== Lab 01: Custom-Key ISO Secure Boot Enforcement ===
+Signing Unsigned original image
+xorriso 1.5.2 : RockRidge filesystem manipulator, libburnia project.
+
+Copying of file objects from ISO image to disk filesystem is: Enabled
+xorriso : NOTE : Loading ISO image tree from LBA 0
+xorriso : UPDATE :      12 nodes read in 1 seconds
+xorriso : NOTE : Detected El-Torito boot information which currently is set to be discarded
+Drive current: -indev '/tmp/tmp.MUDYbQTo8X/vanilla.iso'
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito
+Media summary: 1 session, 1284 data blocks, 2568k data, 23.8g free
+Volume id    : 'LAB01_VANILLA'
+xorriso : UPDATE :      12 files restored (2184.1k) in 1 seconds = 1.6xD
+Extracted from ISO image: file '/'='/tmp/tmp.MUDYbQTo8X/iso_extract'
+xorriso 1.5.2 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev 'stdio:/tmp/tmp.MUDYbQTo8X/patched.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 23.8g free
+Added to ISO image: directory '/'='/tmp/tmp.MUDYbQTo8X/iso_extract'
+xorriso : UPDATE :      13 files added in 1 seconds
+xorriso : UPDATE :      13 files added in 1 seconds
+ISO image produced: 1287 sectors
+Written to medium : 1287 sectors at LBA 0
+Writing to 'stdio:/tmp/tmp.MUDYbQTo8X/patched.iso' completed successfully.
+
+[+] Stage 1-3 complete: vanilla.iso (foreign CA) vs patched.iso (lab db CA) + User Mode VARS ready.
+[*] Running live QEMU/OVMF negative + positive boot test...
+============================= test session starts ==============================
+platform linux -- Python 3.8.10, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/user/Platform_Security/BootTrust-Toolkit
+collecting ... collected 1 item
+
+tests/test_uefi_apps_ovmf.py::test_custom_key_iso_secure_boot_enforcement_in_ovmf PASSED [100%]
+
+============================== 1 passed in 33.81s ==============================
+[+] Lab 01 PASSED.

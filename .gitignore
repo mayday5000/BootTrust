@@ -1,0 +1,24 @@
+# Generated lab state and build artifacts
+workspace/
+win32/build/
+uefi/build/
+OVMF_VARS.fd
+OVMF_CODE.fd
+tmp_iso_extract/
+tmp_iso_state/
+tmp_wim_mount/
+*.iso
+*.qcow2
+*.key
+*.p12
+*.auth
+*.esl
+*.efi
+*.exe
+!release/win32/*.exe
+!release/uefi/*.efi
+
+# Test runner debris
+__pycache__/
+.pytest_cache/
+*.pyc

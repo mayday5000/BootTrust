@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "description": "Offline Secure Boot posture indicators (PKfail patterns, Microsoft 2011/2023 CA identifiers, and pluggable CVE dbx reference catalog). Supply an official UEFI Forum dbxupdate_x64.bin via --ref-dbx for complete production revocation diffs.",
+  "pkfail_subject_patterns": [
+    "DO NOT TRUST",
+    "DO NOT SHIP",
+    "AMI Test",
+    "American Megatrends Test",
+    "Insyde Test",
+    "Phoenix Test",
+    "OEM Test",
+    "Sample PK",
+    "Test PK",
+    "Insecure PK"
+  ],
+  "lab_subject_patterns": [
+    "BootTrust Toolkit",
+    "BootTrust Lab",
+    "Custom Lab"
+  ],
+  "known_cas": {
+    "ms_third_party_2011": "Microsoft Corporation UEFI CA 2011",
+    "ms_third_party_2023": "Microsoft UEFI CA 2023",
+    "ms_win_pca_2011": "Microsoft Windows Production PCA 2011",
+    "ms_win_ca_2023": "Windows UEFI CA 2023",
+    "ms_kek_2011": "Microsoft Corporation KEK CA 2011",
+    "ms_kek_2023": "Microsoft Corporation KEK 2K CA 2023"
+  },
+  "minimum_recommended_dbx_entries_production": 200,
+  "cve_advisories": [
+    {
+      "cve": "CVE-2020-10713",
+      "name": "BootHole (GRUB2 Secure Boot Bypass)",
+      "mitre": "T1542.003",
+      "note": "Requires dbx revocation of vulnerable signed GRUB2/shim binaries and SBAT enforcement."
+    },
+    {
+      "cve": "CVE-2022-21894",
+      "name": "Baton Drop / BlackLotus (Windows Boot Manager Bypass)",
+      "mitre": "T1542.003",
+      "note": "Allows Secure Boot bypass using older validly signed Windows boot binaries unless revoked in dbx (CVE-2023-24932)."
+    },
+    {
+      "cve": "CVE-2023-24932",
+      "name": "Windows Secure Boot Security Feature Bypass (BlackLotus Remediation)",
+      "mitre": "T1542.003",
+      "note": "Requires updated Windows boot manager + dbx revocation (Code Integrity Boot Policy / SKUSiPolicy) and CA 2023 migration."
+    },
+    {
+      "cve": "CVE-2024-7344",
+      "name": "UEFI Third-Party Signed Bootkit Loader Bypass",
+      "mitre": "T1542.003",
+      "note": "Demonstrates attack surface of enabling Microsoft Corporation UEFI CA 2011 in db without strict dbx updates."
+    }
+  ],
+  "required_dbx_hashes": []
+}

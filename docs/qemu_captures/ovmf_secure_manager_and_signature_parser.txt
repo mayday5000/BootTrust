@@ -1,0 +1,85 @@
+=========================================================================
+[+] BootTrust Toolkit: UEFI Shell Runner (QEMU + OVMF)
+=========================================================================
+[*] Reusing existing NVRAM /tmp/btt_cap_fix.mhRNF4/ws1/ovmf/VARS.fd
+[*] OVMF CODE: /usr/share/OVMF/OVMF_CODE_4M.secboot.fd -> /tmp/btt_cap_fix.mhRNF4/ws1/ovmf/CODE.fd
+[*] OVMF VARS: /tmp/btt_cap_fix.mhRNF4/ws1/ovmf/VARS.fd (4M pair)
+=========================================================================
+[+] QEMU lab feature table
+=========================================================================
+feature          state      reason
+arch             x86_64     qemu-system-x86_64
+firmware         on         /usr/share/OVMF/OVMF_CODE_4M.secboot.fd + OVMF_VARS_4M.fd (4M)
+kvm              on         /dev/kvm usable (QMP probe succeeded)
+nested           on         kvm_intel/kvm_amd nested parameter is Y or 1
+vbs              on         KVM + nested, explicit (VBS/HVCI guest enlightenments)
+smm              on         -machine q35,smm=on; cfi.pflash01 secure=on
+iommu            off        not requested
+sev              off        not requested
+tdx              off        not requested
+tpm              off        --no-tpm
+option-rom       off        not requested
+fw-protections   off        not requested
+fw-cfg           off        no extra --fw-cfg items
+smbios           off        no profile
+acpitable        off        not requested
+debugcon         off        not requested
+serial           on         mon:stdio (headless)
+display          off        --nographic / -display none
+qmp              off        not requested
+monitor          off        not requested
+gdb              off        not requested
+boot             off        firmware default boot order
+=========================================================================
+[*] QEMU command:
+qemu-system-x86_64 -machine q35\,smm=on -accel kvm -cpu host\,+vmx\,hv-relaxed\,hv-vapic\,hv-spinlocks=0x1fff\,hv-vpindex\,hv-runtime\,hv-synic\,hv-stimer\,hv-time\,hv-frequencies\,hv-tlbflush\,hv-ipi -smp 1 -m 2048 -global driver=cfi.pflash01\,property=secure\,value=on -global ICH9-LPC.disable_s3=1 -drive if=pflash\,format=raw\,unit=0\,file=/tmp/btt_cap_fix.mhRNF4/ws1/ovmf/CODE.fd\,readonly=on -drive if=pflash\,format=raw\,unit=1\,file=/tmp/btt_cap_fix.mhRNF4/ws1/ovmf/VARS.fd -serial mon:stdio -display none -drive file=fat:rw:/tmp/btt_cap_fix.mhRNF4/ws1/esp\,format=raw -net none
+[*] Launching QEMU...
+BdsDxe: failed to load Boot0002 "UEFI QEMU DVD-ROM QM00005 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0): Not Found
+BdsDxe: loading Boot0003 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+BdsDxe: starting Boot0003 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+UEFI Interactive Shell v2.2
+EDK II
+UEFI v2.70 (EDK II, 0x00010000)
+Mapping table
+      FS0: Alias(s):HD0a65535a1:;BLK1:
+          PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)/HD(1,MBR,0xBE1AFDFA,0x3F,0xFBFC1)
+     BLK0: Alias(s):
+          PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+     BLK2: Alias(s):
+          PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0)
+Press ESC in 5 seconds to skip startup.nsh or any other key to continue.Press ESC in 4 seconds to skip startup.nsh or any other key to continue.Press ESC in 3 seconds to skip startup.nsh or any other key to continue.Press ESC in 2 seconds to skip startup.nsh or any other key to continue.Press ESC in 1 seconds to skip startup.nsh or any other key to continue.
+=== BOOTTRUST_SECUREMANAGER_START ===
+[+] BootTrust Toolkit SecureManagerApp
+
+=========================================================================
+[*] SecureBoot = 0 (DISABLED) | SetupMode = 0 (USER MODE)
+    User Mode: updates require cryptographically signed .auth packets (Option 2).
+-------------------------------------------------------------------------
+  PK   : 885 bytes, 1 list(s), 1 entry(ies)  (Platform Key)
+  KEK  : 895 bytes, 1 list(s), 1 entry(ies)  (Key Exchange Key)
+  db   : 895 bytes, 1 list(s), 1 entry(ies)  (Authorized Signature DB)
+  dbx  : absent  (Forbidden Signature DB)
+  dbt  : absent  (Authorized TSA Cert DB)
+Note: Per UEFI Spec 32.6.1, dbt holds trusted RFC 3161 TSA X.509 certs.
+      Anti-replay timestamps are stored internally in firmware metadata.
+=========================================================================
+
+Select operation:
+  [1] Enroll raw .esl into KEK/db/dbx (Setup Mode, empty Auth2 header)
+  [2] Apply signed .auth update to PK/KEK/db/dbx (Replace 0x27 or Append 0x67)
+  [3] Blacklist Manager (Setup Mode dbx append via DER cert or 32B SHA-256)
+  [4] Clear Secure Boot variables (Setup Mode)
+  [5] Audit BootOrder / BootNext / DriverOrder / MokList / SbatLevel
+  [6] UEFI 2.7+ AuditMode / DeployedMode state transition test
+  [S] Refresh Secure Boot state and database summary
+  [Q] Exit to UEFI Shell
+
+=== UEFI Boot / Driver / Shim Persistence Variable Audit ===
+  [*] BootNext    : not set
+  [*] BootOrder   : 4 entry(ies): 0000 0002 0003 0004
+  [!] DriverOrder : 1 entry(ies): Driver0001
+      -> Driver0001 : "BttLabDriver" (92 bytes)
+  [*] MokList     : present (895 bytes)
+  [*] SbatLevel   : present (32 bytes)
+
+Press any key to return to main menu...

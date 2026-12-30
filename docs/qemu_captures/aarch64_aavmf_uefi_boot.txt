@@ -1,0 +1,52 @@
+=========================================================================
+[+] BootTrust Toolkit: UEFI Shell Runner (QEMU + OVMF)
+=========================================================================
+[*] Initializing NVRAM from /usr/share/AAVMF/AAVMF_VARS.fd
+[*] OVMF CODE: /usr/share/AAVMF/AAVMF_CODE.fd -> /tmp/btt_captures.chJszd/ws6/ovmf/CODE.fd
+[*] OVMF VARS: /tmp/btt_captures.chJszd/ws6/ovmf/VARS.fd (4M pair)
+=========================================================================
+[+] QEMU lab feature table
+=========================================================================
+feature          state      reason
+arch             aarch64    qemu-system-aarch64
+firmware         on         /usr/share/AAVMF/AAVMF_CODE.fd + AAVMF_VARS.fd (4M)
+kvm              off        aarch64 TCG cross-emulation
+smm              off        --no-smm
+iommu            off        not requested
+sev              off        not requested
+tdx              off        not requested
+tpm              off        --no-tpm
+option-rom       off        not requested
+fw-protections   off        not requested
+fw-cfg           off        no extra --fw-cfg items
+smbios           off        no profile
+acpitable        off        not requested
+debugcon         off        not requested
+serial           on         file:/tmp/btt_captures.chJszd/cap6_serial.raw
+display          off        --nographic / -display none
+qmp              off        not requested
+monitor          off        not requested
+gdb              off        not requested
+boot             off        firmware default boot order
+=========================================================================
+[*] QEMU command:
+qemu-system-aarch64 -machine virt -accel tcg -cpu cortex-a57 -smp 1 -m 2048 -drive if=pflash\,format=raw\,unit=0\,file=/tmp/btt_captures.chJszd/ws6/ovmf/CODE.fd\,readonly=on -drive if=pflash\,format=raw\,unit=1\,file=/tmp/btt_captures.chJszd/ws6/ovmf/VARS.fd -serial file:/tmp/btt_captures.chJszd/cap6_serial.raw -display none -drive file=fat:rw:/tmp/btt_captures.chJszd/ws6/esp\,format=raw\,if=none\,id=bttesp -device virtio-blk-device\,drive=bttesp -net none
+[*] Launching QEMU...
+qemu-system-aarch64: terminating on signal 15 from pid 2454 (bash)
+
+=== ARM64 AAVMF Serial Console Output ===
+BdsDxe: failed to load Boot0001 "UEFI Misc Device" from VenHw(93E34C7E-B50E-11DF-9223-2443DFD72085,00): Not Found
+BdsDxe: failed to load Boot0002 "UEFI Misc Device 2" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000): Not Found
+BdsDxe: loading Boot0003 "EFI Internal Shell" from Fv(64074AFE-340A-4BE6-94BA-91B5B4D0F71E)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+BdsDxe: starting Boot0003 "EFI Internal Shell" from Fv(64074AFE-340A-4BE6-94BA-91B5B4D0F71E)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+UEFI Interactive Shell v2.2
+EDK II
+UEFI v2.70 (EDK II, 0x00010000)
+Mapping table
+      FS0: Alias(s):HD0b:;BLK1:
+          VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000)/HD(1,MBR,0xBE1AFDFA,0x3F,0xFBFC1)
+     BLK2: Alias(s):
+          VenHw(93E34C7E-B50E-11DF-9223-2443DFD72085,00)
+     BLK0: Alias(s):
+          VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000)
+Press ESC in 5 seconds to skip startup.nsh or any other key to continue.Press ESC in 4 seconds to skip startup.nsh or any other key to continue.Press ESC in 3 seconds to skip startup.nsh or any other key to continue.

@@ -1,0 +1,58 @@
+.TH BOOTTRUST 1 "December 2026" "BootTrust Toolkit 1.0.0" "User Commands"
+.SH NAME
+boottrust \- unified CLI for BootTrust Toolkit (UEFI Secure Boot, TPM 2.0, Firmware & Windows VBS/HVCI research and auditing)
+.SH SYNOPSIS
+.B boottrust
+.I command
+.RI [ arguments... ]
+.SH DESCRIPTION
+.B boottrust
+is the distro-ready top-level command dispatcher for BootTrust Toolkit (version 1.0,
+Damian Andres Ulanowicz, 2026). It routes human-friendly subcommands to the toolkit's
+zero-dependency offline auditors, Secure Boot PKI/Auth2 signing workflows,
+QEMU/OVMF/AAVMF virtualization runners, and guided purple-team labs cleanly from
+.IR /usr/bin .
+.SH SUBCOMMANDS
+.SS Offline Zero-Dependency Auditors
+.TP
+.B audit-nvram \fI<nvram_dir|OVMF_VARS.fd>\fR [\fB--ref-dbx\fR \fIFILE\fR] [\fB--json\fR|\fB--sarif\fR]
+Audits Secure Boot posture (PKfail, weak RSA/SHA-1, CA 2011/2023 transitions,
+stale/missing dbx) and emits a 0-100 score, grade, JSON, or SARIF v2.1.0 report.
+.TP
+.B diff-audit \fI<baseline.json> <current.json>\fR [\fB--fail-on-regression\fR]
+Compares two NVRAM posture reports and flags regressions or key changes.
+.TP
+.B audit-fw inspect|diff \fI<firmware.fd>\fR [\fB--json\fR]
+Statically enumerates UEFI Firmware Volumes (_FVH) and FFS modules/drivers.
+.TP
+.B capsule build|inspect|verify ...
+Creates, inspects, and verifies signed UEFI FMP capsules and MonotonicCount anti-rollback.
+.TP
+.B tcg-log \fI<tcg_log.bin>\fR [\fB--json\fR]
+Parses TPM 2.0 crypto-agile and legacy SHA-1 TCG Measured Boot logs.
+.TP
+.B pcr-diff \fI<before> <after>\fR [\fB--pcrs\fR \fI0,2,4,7,11\fR] [\fB--json\fR]
+Diffs multi-PCR TPM 2.0 measured boot snapshots.
+.TP
+.B correlate \fI<bundle_dir>\fR [\fB--json\fR]
+Correlates NVRAM audits, TCG event logs, Win32 JSON posture, and Windows Event Logs.
+.SS PKI, Virtualization & Labs
+.TP
+.B init-certs, sign-auth, sign-db, sign-pe, cosign, tamper, enroll-vars
+Host-side Secure Boot PKI, Auth2 packet generation, parser-differential specimens, and offline NVRAM enrollment.
+.TP
+.B qemu, qemu-iso, patch-iso, patch-winpe
+Isolated QEMU/OVMF/AAVMF lab runners and Windows installation media patching.
+.TP
+.B lab [list | 01..10] [\fB--live\fR]
+Lists or executes isolated guided purple-team exercises.
+.SH ENVIRONMENT
+.TP
+.B BTT_HOME
+Overrides the toolkit installation root (default: resolved from the \fBboottrust\fR binary/symlink).
+.TP
+.B BTT_WORKSPACE
+Workspace root for generated certificates, OVMF NVRAM, TPM state, and images
+(defaults to \fI$BTT_HOME/workspace\fR when writable, or \fI$PWD/workspace\fR for read-only distro installs).
+.SH AUTHOR
+Damian Andres Ulanowicz (MIT License).

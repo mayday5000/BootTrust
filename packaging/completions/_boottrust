@@ -1,0 +1,75 @@
+#compdef boottrust
+# Zsh completion for BootTrust Toolkit (boottrust CLI)
+# Install to: /usr/share/zsh/vendor-completions/_boottrust
+
+_boottrust() {
+    local -a commands
+    commands=(
+        'audit-nvram:Audit NVRAM dump or OVMF_VARS.fd (--json/--sarif/--ref-dbx)'
+        'diff-audit:Compare baseline vs current NVRAM audit JSON'
+        'audit-fw:Static UEFI Firmware Volume (_FVH/FFS) inspector and diff'
+        'capsule:Build, inspect, and verify signed UEFI FMP capsules'
+        'tcg-log:Parse TPM 2.0 / legacy SHA-1 TCG measured boot logs'
+        'pcr-diff:Diff multi-PCR (0,2,4,7,11) TPM measured boot snapshots'
+        'vars-timestamps:Inspect EDK2 anti-replay EFI_TIME timestamps in VARS.fd'
+        'correlate:Correlate NVRAM, TCG log, Win32 JSON, and Windows Event Logs'
+        'verify:Full cryptographic and posture verification interface'
+        'init-certs:Generate host-only PK/KEK/db keys and public ESLs'
+        'sign-auth:Build EFI_VARIABLE_AUTHENTICATION_2 (.auth) packets'
+        'sign-db:Wrap an ESL in a KEK-signed db/dbx .auth update'
+        'sign-pe:Strip and sign a PE/COFF bootloader with lab db key'
+        'cosign:Append a secondary Authenticode signature to a PE binary'
+        'extract-sig:Extract embedded PKCS#7 (.p7b) from a PE binary'
+        'extract-esl:Unwrap a .p7b chain into an .esl signature list'
+        'hash:Compute PE Authenticode or X.509 TBSCertificate SHA-256'
+        'tamper:Generate Auth2 corruption, CVE-2013-3900 padding, dual-sign, and dbt cases'
+        'enroll-vars:Offline-enroll ESLs, Audit/DeployedMode, BootNext, Driver####, MOK/SBAT'
+        'qemu:Boot QEMU + OVMF/AAVMF UEFI Shell with TPM 2.0 and SMM'
+        'qemu-iso:Boot patched Windows ISO on persistent qcow2 disk'
+        'download-iso:Download vanilla Windows 10/11 evaluation ISO'
+        'patch-iso:Extract, patch bootloader/autounattend/auth, and rebuild ISO'
+        'patch-winpe:Inject Win32 diagnostics and winpeshl.ini into WinPE boot.wim'
+        'build-win32:Cross-compile Win32 diagnostics via MinGW-w64'
+        'build-uefi:Compile EDK2 UEFI Shell applications'
+        'deploy:Idempotent multi-platform environment deployer'
+        'check-deps:Read-only dependency and firmware profile validator'
+        'lab:List or run guided purple-team labs (01..10)'
+        'test:Run automated pytest suite'
+        'version:Print BootTrust Toolkit version'
+        'help:Show help message'
+    )
+
+    if (( CURRENT == 2 )); then
+        _describe -t commands 'boottrust command' commands
+        return
+    fi
+
+    case "$words[2]" in
+        lab)
+            if (( CURRENT == 3 )); then
+                _values 'lab' list custom_key_iso_enforcement bootloader_rollback_and_dbx nvram_posture_and_pkfail_audit bootnext_and_driver_persistence shim_sbat_mok_chain option_rom_and_dma_guard authenticode_parser_differentials audit_deployed_modes_and_capsules auth2_anti_replay_and_key_rotation cross_layer_telemetry_correlation
+            else
+                _arguments '--live[Execute live QEMU/OVMF assertions]' '--help[Show help]'
+            fi
+            ;;
+        audit-fw)
+            if (( CURRENT == 3 )); then
+                _values 'subcommand' inspect diff
+            else
+                _files
+            fi
+            ;;
+        capsule)
+            if (( CURRENT == 3 )); then
+                _values 'subcommand' build inspect verify
+            else
+                _files
+            fi
+            ;;
+        *)
+            _files
+            ;;
+    esac
+}
+
+_boottrust "$@"

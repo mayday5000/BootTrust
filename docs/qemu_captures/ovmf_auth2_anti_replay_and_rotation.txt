@@ -1,0 +1,23 @@
+=========================================================================
+[+] Lab 09: Auth2 Anti-Replay, Key Rotation & Tamper Forensics
+=========================================================================
+Verification successful
+Verification successful
+Verification successful
+[+] Cryptographic checks passed: KEK valid, wrong-signer (-nointern) rejected, PKCS#7 & payload tamper rejected.
+[+] Internal NVRAM anti-replay timestamps verified: db=2026-12-28 21:01:14 UTC
+[*] --live requested: testing live OVMF Auth2 rotation (T2), stale replay (T0 < T1), and tamper rejection...
+  BdsDxe: failed to load Boot0001 "UEFI QEMU DVD-ROM QM00005 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0): Not Found
+  BdsDxe: loading Boot0002 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+  BdsDxe: starting Boot0002 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+  BTT_AUTHSET_START
+  BTT_DUMP SecureBoot size=1 0x00000000 data=01
+  BTT_STATUS SET db db_t1.auth 0x00000000
+  BTT_STATUS APPEND db db_t2.auth 0x00000000
+  BTT_STATUS SET db db_t0.auth 0x800000000000001a
+  BTT_STATUS APPEND db db_bad.auth 0x800000000000001a
+  BTT_AUTHSET_DONE
+  BdsDxe: loading Boot0000 "UiApp" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(462CAA21-7614-4503-836E-8AB6F4662331)
+  BdsDxe: starting Boot0000 "UiApp" from Fv(7CB8BDC9-F8EB-4F34-AAEA-3EE4AF6516A1)/FvFile(462CAA21-7614-4503-836E-8AB6F4662331)
+[+] LIVE OVMF PROOF: T1 Replace=OK, T2 Append Rotation=OK, T0 Stale Replay=EFI_SECURITY_VIOLATION, Tampered PKCS#7=EFI_SECURITY_VIOLATION!
+[+] Lab 09 PASSED.
