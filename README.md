@@ -2,11 +2,11 @@
 
 ![BootTrust Toolkit](assets/BootTrust_Logo.jpg)
 
-**Boot-to-OS Trust Auditing & Virtualization Lab:** Exercises UEFI PKI, TPM 2.0 measured boot, and Windows VBS/HVCI boundaries using reproducible scripts and pre-built binaries.
+**Boot-to-OS Security Auditing & Verification Toolkit:** Audits UEFI PKI, TPM 2.0 measured boot, and Windows VBS/HVCI boundaries using offline analyzers, native UEFI/Win32 diagnostics, and an optional QEMU/OVMF validation harness.
 
-BootTrust Toolkit is an end-to-end research laboratory and auditing toolkit for probing firmware-to-OS trust boundaries, Secure Boot enforcement, and Windows virtualization security. It pairs custom EDK2 UEFI Shell applications and Win32 runtime diagnostics with offline firmware auditors and a pre-wired QEMU/OVMF (`x86_64` & `AAVMF` ARM64) virtualization lab featuring `swtpm` TPM 2.0, SMM, Intel VT-d IOMMU, and Hyper-V/VBS CPU enlightenments.
+BootTrust Toolkit is an auditing, forensics, and verification suite for assessing firmware-to-OS trust boundaries, Secure Boot posture, and Windows virtualization isolation. It combines offline NVRAM, firmware volume, capsule, and TCG event log analyzers with native EDK2 UEFI Shell utilities and standalone Win32 runtime diagnostics—all backed by JSON/SARIF reporting for automated assessments and CI regression gating.
 
-Designed for both standalone assessments and controlled experimentation, it delivers SARIF/JSON reporting, offline NVRAM/FV/TCG analyzers, and pre-built binaries alongside a reproducible QEMU lab.
+For controlled validation and exploit simulation without risking physical hardware, the toolkit also includes a reproducible QEMU/OVMF (`x86_64` & `AAVMF` ARM64) harness pre-wired with `swtpm` TPM 2.0, SMM, Intel VT-d IOMMU, and Hyper-V/VBS CPU enlightenments.
 
 ### Built for Security Researchers & Red/Purple Teams
 
