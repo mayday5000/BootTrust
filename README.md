@@ -639,7 +639,7 @@ The `release/` directory ships a self-contained runnable bundle so you can evalu
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
 
 Copyright (c) 2026 **Damian Andres Ulanowicz**.
 

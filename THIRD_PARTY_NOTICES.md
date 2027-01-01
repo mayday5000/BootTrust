@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-BootTrust Toolkit is licensed under the [MIT License](LICENSE). Copyright (c) 2026 Damian Andres Ulanowicz.
+BootTrust Toolkit is licensed under the [GNU General Public License v3.0](LICENSE). Copyright (c) 2026 Damian Andres Ulanowicz.
 
 Some parts of this repository come from, or are built against, third-party work under its own terms. Those terms apply to those parts.
 
@@ -12,7 +12,7 @@ Some parts of this repository come from, or are built against, third-party work 
 Copyright (C) Microsoft. All rights reserved.
 ```
 
-Microsoft publishes its documentation code samples under the MIT License. Modifications made in this repository are licensed under the [MIT License](LICENSE).
+Microsoft publishes its documentation code samples under the MIT License. Modifications made in this repository are licensed under the [GNU General Public License v3.0](LICENSE).
 
 ## EDK II (TianoCore)
 

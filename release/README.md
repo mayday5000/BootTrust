@@ -39,4 +39,4 @@ cp uefi/*.efi workspace/esp/
 
 ## License
 
-MIT License — Copyright (c) 2026 Damian Andres Ulanowicz. See `../LICENSE` and `../THIRD_PARTY_NOTICES.md`.
+GNU General Public License v3.0 — Copyright (c) 2026 Damian Andres Ulanowicz. See `../LICENSE` and `../THIRD_PARTY_NOTICES.md`.
